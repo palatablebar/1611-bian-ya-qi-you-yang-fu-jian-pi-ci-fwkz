@@ -43,9 +43,10 @@ def prepare_batch(content: bytes, windows: Windows) -> PreparedBatch:
     replay = backcheck(fitted,calibration,holdout,train)
     shift = drift(train,incoming,replay)
     items = []
-    adjustment = replay.adjustment
+    default_adjustment = replay.adjustment
     for item in incoming:
         raw = estimate(fitted,item) if item.can_score() else None
+        adjustment = replay.adjustment_for(item.record.region) if raw is not None else default_adjustment
         value = adjustment.apply(raw) if raw is not None else None
         sensitivity = explain(fitted,item,raw).contributions if raw is not None else ()
         interval = adjustment.interval(value) if value is not None and adjustment.native_scale else None
@@ -77,7 +78,7 @@ def preview(content: bytes, scenario: Scenario, windows: Windows = Windows()):
     schedule = allocate(batch.candidates,scenario)
     report = batch.report
     isolated = [asdict(row) for row in report.rejected]
-    decisions = [decision_line(row) for row in schedule.rows]
+    decisions = [decision_line(row,batch.replay.note(row.candidate.draft.signal.record.region)) for row in schedule.rows]
     for line in decisions:
         line['business_evidence'] = summarize(line)
     counts = {status:sum(row['status']==status for row in decisions)

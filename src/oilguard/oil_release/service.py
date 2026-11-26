@@ -15,19 +15,22 @@ LABELS = {Disposition.BOOKED:ACTION,Disposition.WAIT:'候补待排',Disposition.
           Disposition.NORMAL:NORMAL_ACTION,Disposition.LOCKED:'维持上游锁定'}
 
 
-def decision_line(result: Booking) -> dict:
+def decision_line(result: Booking, calibration: dict | None = None) -> dict:
     candidate = result.candidate
     item = candidate.draft.signal
     source = item.record
     readings = {field.key: value for field,value in zip(FIELDS,source.raw,strict=True)}
     signals = {name:round(value,5) for name,value in zip(SIGNAL_NAMES,item.values,strict=True)}
-    return {**source.metadata(),'status':result.state,'action':LABELS[result.state],'reason':result.why,
+    line = {**source.metadata(),'status':result.state,'action':LABELS[result.state],'reason':result.why,
             'estimate':round(candidate.estimate,5) if candidate.estimate is not None else None,
             'interval': None if candidate.range is None else [round(value,5) for value in candidate.range],
             'requested':candidate.draft.units,'minimum':candidate.draft.minimum,'units':result.assigned,
             'start':result.start,'end':result.end,'resource':candidate.draft.resource,
             'priority':round(candidate.draft.priority,3),'raw':readings,'features':signals,
             'flags':list(item.flags),'missing':list(item.missing),'drivers':dict(candidate.explanations)}
+    if calibration is not None:
+        line['calibration'] = calibration
+    return line
 
 
 def canonical(value) -> str:

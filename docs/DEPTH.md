@@ -29,3 +29,7 @@ AI/ML / 传统ML · 中型
 | TRAP-44 | 未建档片区会拒识，异常流量高时禁止发布 | `src/oilguard/instrument_shift/service.py` | `tests/test_instrument_shift.py::test_unseen_blocks_when_majority` |
 | TRAP-53 | 批中相邻样本不改变单条评分 | `src/oilguard/covariance_screen/service.py` | `tests/test_covariance_screen.py::test_point_invariance` |
 | TRAP-54 | 账簿参数变化会改变模型摘要并重算 | `src/oilguard/covariance_screen/service.py` | `tests/test_covariance_screen.py::test_fitted_signature_tracks_source` |
+| TRAP-61 | 迟到复检回报不重算原截止折的前向回放 | `src/oilguard/lab_reference/service.py` | `tests/test_lab_reference.py::test_late_retest_never_enters_earlier_forward_fold` |
+| TRAP-62 | 片区证据不足或前向误差未更低时沿用统一校准 | `src/oilguard/lab_reference/service.py` | `tests/test_lab_reference.py::test_regional_calibration_only_when_supported_and_forward_better` |
+| TRAP-63 | 单张阳性报告不足以抬高片区排序 | `src/oilguard/lab_reference/service.py` | `tests/test_lab_reference.py::test_single_positive_region_stays_on_unified_queue` |
+| TRAP-64 | 发布版保留当时风险与校准依据 | `src/oilguard/oil_release/service.py` | `tests/test_http_and_cli.py::test_published_snapshot_keeps_risk_and_calibration_basis` |

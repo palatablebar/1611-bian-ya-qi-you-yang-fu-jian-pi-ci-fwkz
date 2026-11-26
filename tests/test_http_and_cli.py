@@ -67,3 +67,17 @@ def test_import_and_json_pagination(source_bytes,tmp_path):
         key=cases['items'][1]['key']
         assert web.get(f'/api/decisions/{key}').json()==cases['items'][1]
         assert web.get('/api/decisions/missing').status_code==404
+
+
+def test_published_snapshot_keeps_risk_and_calibration_basis(tmp_path):
+    with TestClient(application(feed(),tmp_path)) as web:
+        lowered=web.post('/api/scenario',json={'budget':9,'reserve':1}).json()
+        post={'scenario':{'budget':9,'reserve':1},'id':lowered['id'],'expected_revision':lowered['revision']}
+        assert web.post('/api/publish',json=post).status_code==201
+        archived=web.get(f'/api/ledger/{lowered["id"]}').json()['result']
+        assert archived==lowered['result']
+        basis=archived['replay']['regional_calibration']
+        assert basis and all('forward_samples' in entry for entry in basis)
+        for decision in archived['decisions']:
+            note=decision['calibration']
+            assert {'calibration_origin','regional_calibration','calibration_samples'} <= set(note)
